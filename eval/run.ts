@@ -7,6 +7,7 @@ import { createHash } from 'node:crypto';
 import { appendFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname } from 'node:path';
 import { parseArgs } from 'node:util';
+import { RESPONSE_SCHEMA } from '../src/core/schema';
 import { loadPrompt, PROMPT_VERSIONS } from '../src/prompt';
 import { ollamaProvider } from '../src/providers/ollama';
 import { record } from './record';
@@ -27,16 +28,16 @@ const prompts = PROMPT_VERSIONS.map(loadPrompt);
 const sentences = SENTENCES.filter((sentence) => sentence.split === split);
 const file = `eval/runs/${provider.model.replace(/[^\w.-]/g, '-')}.${split}.jsonl`;
 
-/* The first line says what was measured. Answers to an older prompt or list
-   must not be mixed with new ones. */
-const digest = createHash('sha256').update(JSON.stringify([prompts, sentences])).digest('hex').slice(0, 12);
+/* The first line says what was measured. Answers to an older prompt, list or
+   schema must not be mixed with new ones. */
+const digest = createHash('sha256').update(JSON.stringify([prompts, sentences, RESPONSE_SCHEMA])).digest('hex').slice(0, 12);
 const header = JSON.stringify({ model: provider.model, split, lang: LANG, digest });
 
 let done: Row[] = [];
 if (existsSync(file)) {
     const [first, ...lines] = readFileSync(file, 'utf8').trim().split('\n');
     if (first !== header) {
-        console.error(`${file} was recorded with other prompts or sentences. Rename or delete it to start again.`);
+        console.error(`${file} was recorded with other prompts, sentences or schema. Rename or delete it to start again.`);
         process.exit(1);
     }
     done = lines.map((line) => JSON.parse(line) as Row);

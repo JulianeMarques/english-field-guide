@@ -70,7 +70,7 @@ export async function correct(sentence: string, options: CorrectOptions): Promis
     let model = options.provider.model;
 
     for (let index = 0; index < maxAttempts; index += 1) {
-        const completion = await options.provider.complete(messages);
+        const completion = await options.provider.complete(messages, RESPONSE_SCHEMA);
         model = completion.model;
         const { answer, problems } = problemsFor(completion.text, text);
 

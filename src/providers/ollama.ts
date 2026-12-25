@@ -1,6 +1,7 @@
 /* Local model for development: Qwen2.5 1.5B through Ollama on the same machine.
    No key, no quota, and the same messages the hosted model will get. */
 
+import type { SchemaNode } from '../core/schema';
 import type { Completion, Message, Provider } from './types';
 
 export type OllamaOptions = {
@@ -29,7 +30,7 @@ export function ollamaProvider(options: OllamaOptions = {}): Provider {
     return {
         name: 'ollama',
         model,
-        async complete(messages: Message[]): Promise<Completion> {
+        async complete(messages: Message[], schema?: SchemaNode): Promise<Completion> {
             const response = await fetch(`${host}/api/chat`, {
                 method: 'POST',
                 headers: { 'content-type': 'application/json' },
@@ -37,7 +38,7 @@ export function ollamaProvider(options: OllamaOptions = {}): Provider {
                     model,
                     messages,
                     stream: false,
-                    format: 'json',
+                    format: schema ?? 'json',
                     options: { temperature },
                 }),
                 signal: AbortSignal.timeout(timeoutMs),
