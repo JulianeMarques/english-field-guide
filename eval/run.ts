@@ -1,6 +1,8 @@
 /* Compare the prompts on the same sentences:
      npm run eval                     40 sentences, for changing a prompt
      npm run eval -- --split final    20 sentences, for the number to report
+     npm run eval -- --hosted         the hosted model, with CLOUDFLARE_ACCOUNT_ID
+                                      and CLOUDFLARE_API_TOKEN set
    Answers go to eval/runs, one file per model and split. */
 
 import { createHash } from 'node:crypto';
@@ -10,20 +12,33 @@ import { parseArgs } from 'node:util';
 import { RESPONSE_SCHEMA } from '../src/core/schema';
 import { loadPrompt, PROMPT_VERSIONS } from '../src/prompt';
 import { ollamaProvider } from '../src/providers/ollama';
+import type { Provider } from '../src/providers/types';
+import { runOverHttp, workersAiProvider } from '../src/providers/workers-ai';
 import { record } from './record';
 import { score, type Count, type Row } from './score';
 import { SENTENCES } from './sentences';
 
 const LANG = 'pt-BR';
 
-const { values } = parseArgs({ options: { split: { type: 'string', default: 'tune' }, model: { type: 'string' } } });
+const { values } = parseArgs({
+    options: { split: { type: 'string', default: 'tune' }, model: { type: 'string' }, hosted: { type: 'boolean', default: false } },
+});
 const { split } = values;
 if (split !== 'tune' && split !== 'final') {
     console.error('--split is tune or final');
     process.exit(1);
 }
 
-const provider = ollamaProvider({ model: values.model });
+function hosted(): Provider {
+    const { CLOUDFLARE_ACCOUNT_ID: accountId, CLOUDFLARE_API_TOKEN: token } = process.env;
+    if (!accountId || !token) {
+        console.error('--hosted needs CLOUDFLARE_ACCOUNT_ID and CLOUDFLARE_API_TOKEN.');
+        process.exit(1);
+    }
+    return workersAiProvider(runOverHttp({ accountId, token }), values.model);
+}
+
+const provider = values.hosted ? hosted() : ollamaProvider({ model: values.model });
 const prompts = PROMPT_VERSIONS.map(loadPrompt);
 const sentences = SENTENCES.filter((sentence) => sentence.split === split);
 const file = `eval/runs/${provider.model.replace(/[^\w.-]/g, '-')}.${split}.jsonl`;
@@ -86,6 +101,6 @@ try {
     }
 } catch (error) {
     console.error(error instanceof Error ? error.message : String(error));
-    console.error(`Stopped at ${count} of ${total}. Is Ollama running? Run the same command to continue.`);
+    console.error(`Stopped at ${count} of ${total}. ${values.hosted ? 'The daily quota may be spent.' : 'Is Ollama running?'} Run the same command to continue.`);
     process.exit(1);
 }

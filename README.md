@@ -106,6 +106,7 @@ exactly the same input.
 ```bash
 npm run eval                     # 40 sentences, for changing a prompt
 npm run eval -- --split final    # 20 sentences, for the number to report
+npm run eval -- --hosted         # the hosted model instead of the local one
 ```
 
 `eval/sentences.json` has 60 sentences: 40 with one mistake that Portuguese
@@ -121,6 +122,10 @@ model that "corrects" everything.
 The answers are saved in `eval/runs` as they arrive, so a run can be stopped and
 continued. The file also records which prompts and sentences it belongs to, and is
 not reused when they change.
+
+`--hosted` measures Gemma 4 26B on Cloudflare Workers AI. It reads
+`CLOUDFLARE_ACCOUNT_ID` and `CLOUDFLARE_API_TOKEN` from the environment, and the
+token only needs the Workers AI permission.
 
 What it does not measure: a valid correction that is not on the accepted list
 counts as wrong, and the rule and the exercise are not scored. The final counts
