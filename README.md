@@ -98,13 +98,35 @@ that endpoint exists only on the dev server.
 The prompt is a plain text file in `prompt/`, so a change is a diff someone can
 read. `v1` states the contract and the categories. `v2` adds the mistakes
 Portuguese speakers make in English and the rule that a correct sentence stays
-correct. The evaluation that compares them comes next: the
-user message is built in one place, so the comparison is fair.
+correct. The user message is built in one place, so the evaluation compares them on
+exactly the same input.
 
-Its sentences are in `eval/sentences.json`: 40 with one mistake that Portuguese
+## Measuring the prompts
+
+```bash
+npm run eval                     # 40 sentences, for changing a prompt
+npm run eval -- --split final    # 20 sentences, for the number to report
+```
+
+`eval/sentences.json` has 60 sentences: 40 with one mistake that Portuguese
 speakers make, 12 that are already correct, and 8 texts that are off topic. A
 prompt is changed by looking at 40 of the 60 only, so the other 20 stay an honest
 test.
+
+Each question gets its own count: mistakes found, corrections that match an
+accepted answer, categories, false alarms on correct sentences, off-topic texts
+refused, and answers that never passed the checks. One number would hide the
+model that "corrects" everything.
+
+The answers are saved in `eval/runs` as they arrive, so a run can be stopped and
+continued. The file also records which prompts and sentences it belongs to, and is
+not reused when they change.
+
+What it does not measure: a valid correction that is not on the accepted list
+counts as wrong, and the rule and the exercise are not scored. The final counts
+are small (13, 4 and 3 sentences), so one answer moves them a lot. Sentences 1, 5,
+14 and 33 use the same rules as the examples in `v2`, which favours it. No results
+are published yet.
 
 ## Tests
 
@@ -114,10 +136,10 @@ npm test
 
 The tests use recorded answers through `replayProvider`, so they need no model
 and spend no quota: the validator, the parser, the field rules, the retry path,
-the prompts, the endpoint, the day and its climb.
+the prompts, the endpoint, the day and its climb, the sentences and the score.
 
 ## Where this is going
 
-The corrections run today on a local model. The next steps are an
-evaluation of the prompts, a hosted model behind the same provider interface, a
+The corrections run today on a local model. The next steps are the
+first evaluation results, a hosted model behind the same provider interface, a
 per-visitor limit, and answers about grammar that cite the material they come from.
