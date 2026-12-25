@@ -1,5 +1,5 @@
 /* The dev server's answer to POST /api/correct: the local model behind the
-   same handler a hosted function would use. */
+   same handler the Worker uses. */
 
 import { loadPrompt } from '../prompt';
 import { ollamaProvider } from '../providers/ollama';

@@ -1,17 +1,20 @@
 /* One request, one correction. No framework and no HTTP types, so the dev
-   server uses it today and a hosted function can use it later. */
+   server and the Worker both use it. */
 
 import { correct } from '../core/pipeline';
 import type { Prompt } from '../prompt/message';
 import type { Provider } from '../providers/types';
 import type { CorrectReply } from './reply';
 
+/* Far more than a sentence of the longest length needs. */
+export const MAX_BODY = 4_000;
+
 export type HandleOptions = { provider: Provider; prompt: Prompt };
 
 export async function handleCorrect(body: string, options: HandleOptions): Promise<{ status: number; reply: CorrectReply }> {
     let input: unknown;
     try {
-        input = JSON.parse(body);
+        input = body.length > MAX_BODY ? null : JSON.parse(body);
     } catch {
         input = null;
     }

@@ -14,6 +14,10 @@ type Props = {
     onExample: () => void;
 };
 
+const UNAVAILABLE = import.meta.env.DEV
+    ? 'The model is not answering. Is Ollama running?'
+    : 'The model has no more answers for now. Try again later.';
+
 function noticeText(notice: Notice, stop: number, samples: boolean): string {
     switch (notice) {
         case 'right':
@@ -27,7 +31,9 @@ function noticeText(notice: Notice, stop: number, samples: boolean): string {
         case 'no_valid_answer':
             return 'I could not check this one. Try again or change the sentence.';
         case 'unavailable':
-            return samples ? 'Without a model, only the examples have answers.' : 'The model is not answering. Is Ollama running?';
+            return samples ? 'Without a model, only the examples have answers.' : UNAVAILABLE;
+        case 'too_many':
+            return 'That was fast. Wait a minute and try again.';
     }
 }
 

@@ -90,8 +90,23 @@ and starts again the next day. A saved day goes through the same checks as a mod
 answer before it is shown.
 
 The browser never talks to the model. It sends the sentence to `/api/correct`,
-and `src/server/handle.ts` runs the same pipeline as the command line. For now
-that endpoint exists only on the dev server.
+and `src/server/handle.ts` runs the same pipeline as the command line.
+
+## Hosting it
+
+```bash
+npx wrangler login
+npm run deploy
+```
+
+One Cloudflare Worker serves the page and `/api/correct`, with Gemma 4 26B on
+Workers AI as the model. The Worker calls it through a binding, so there is no key
+in the code or in the browser.
+
+It is made to run on the free plan, which stops with an error when the daily quota
+is spent instead of charging. Each address gets 6 corrections a minute. That slows
+down one visitor, but it is not a daily limit: someone patient could still use up
+the quota for everyone until it resets at 00:00 UTC.
 
 ## Prompts are files
 
@@ -141,10 +156,9 @@ npm test
 
 The tests use recorded answers through `replayProvider`, so they need no model
 and spend no quota: the validator, the parser, the field rules, the retry path,
-the prompts, the endpoint, the day and its climb, the sentences and the score.
+the prompts, the providers, the endpoint, the Worker, the day and its climb, the sentences and the score.
 
 ## Where this is going
 
-The corrections run today on a local model. The next steps are the
-first evaluation results, a hosted model behind the same provider interface, a
-per-visitor limit, and answers about grammar that cite the material they come from.
+The next steps are the first evaluation results, for the local and the hosted
+model, a daily limit for each visitor, and answers about grammar that cite the material they come from.
