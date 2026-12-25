@@ -76,9 +76,10 @@ rule and the exercise (`pt-BR` or `en`), `--json` prints the raw answer.
 ## Prompts are files
 
 The prompt is a plain text file in `prompt/`, so a change is a diff someone can
-read. `v1` states the contract and the categories. The next version comes with
-the evaluation, where two prompts are compared on the same sentences: the user
-message is built in one place, so the comparison is fair.
+read. `v1` states the contract and the categories. `v2` adds the mistakes
+Portuguese speakers make in English and the rule that a correct sentence stays
+correct. The evaluation that compares them on the same sentences comes next: the
+user message is built in one place, so the comparison is fair.
 
 ## Tests
 

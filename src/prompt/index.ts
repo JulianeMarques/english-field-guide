@@ -13,7 +13,7 @@ export type Prompt = {
     system: string;
 };
 
-export const PROMPT_VERSIONS = ['v1'] as const;
+export const PROMPT_VERSIONS = ['v1', 'v2'] as const;
 
 export type PromptVersion = (typeof PROMPT_VERSIONS)[number];
 
