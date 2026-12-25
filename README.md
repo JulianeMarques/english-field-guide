@@ -138,6 +138,10 @@ The answers are saved in `eval/runs` as they arrive, so a run can be stopped and
 continued. The file also records which prompts and sentences it belongs to, and is
 not reused when they change.
 
+`npm run eval:why -- <file>` reads a saved run again, without a model, and counts
+why answers were refused. It also shows when the correction was right but another
+field was not.
+
 `--hosted` measures Gemma 4 26B on Cloudflare Workers AI. It reads
 `CLOUDFLARE_ACCOUNT_ID` and `CLOUDFLARE_API_TOKEN` from the environment, and the
 token only needs the Workers AI permission.
