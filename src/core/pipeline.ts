@@ -36,7 +36,7 @@ export type CorrectOptions = {
 
 export const MAX_ATTEMPTS = 2;
 
-function problemsFor(text: string): { answer: Answer | null; problems: string[] } {
+function problemsFor(text: string, sentence: string): { answer: Answer | null; problems: string[] } {
     const parsed = parseModelText(text);
     if (!parsed.ok) return { answer: null, problems: [`The answer is not JSON: ${parsed.message}`] };
 
@@ -46,7 +46,7 @@ function problemsFor(text: string): { answer: Answer | null; problems: string[] 
     }
 
     const answer = parsed.value as Answer;
-    const semantic = checkAnswer(answer);
+    const semantic = checkAnswer(answer, sentence);
     if (semantic.length > 0) return { answer: null, problems: semantic };
 
     return { answer, problems: [] };
@@ -72,7 +72,7 @@ export async function correct(sentence: string, options: CorrectOptions): Promis
     for (let index = 0; index < maxAttempts; index += 1) {
         const completion = await options.provider.complete(messages);
         model = completion.model;
-        const { answer, problems } = problemsFor(completion.text);
+        const { answer, problems } = problemsFor(completion.text, text);
 
         attempts.push({ index, text: completion.text, problems });
 

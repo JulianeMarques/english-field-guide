@@ -1,10 +1,16 @@
-/* Rules a JSON Schema cannot state: which fields make sense together. The model
+/* Rules a JSON Schema cannot state: which fields make sense together, and
+   whether the answer is about the sentence that was sent. The model
    gets them back in the repair message, so they are part of the contract and
    not a comment. */
 
 import { MAX_ERRORS, type Answer } from './schema';
 
-export function checkAnswer(value: Answer): string[] {
+/* Case, spacing and curly quotes are not a reason to refuse an answer. */
+function loose(text: string): string {
+    return text.replace(/[\u2018\u2019]/g, "'").replace(/[\u201c\u201d]/g, '"').replace(/\s+/g, ' ').trim().toLowerCase();
+}
+
+export function checkAnswer(value: Answer, sentence: string): string[] {
     const problems: string[] = [];
 
     if (value.status === 'correct' && value.errors.length > 0) {
@@ -20,6 +26,19 @@ export function checkAnswer(value: Answer): string[] {
     }
     if (value.status !== 'off_topic' && value.corrected.trim() === '') {
         problems.push('$.corrected is empty; repeat or correct the sentence.');
+    }
+    if (value.status === 'correct' && value.corrected.trim() !== '' && loose(value.corrected) !== loose(sentence)) {
+        problems.push('$.corrected changes the sentence but $.status is "correct"; repeat the sentence unchanged, or use "error".');
+    }
+    if (value.status === 'error') {
+        if (value.corrected.trim() === sentence.trim()) {
+            problems.push('$.corrected is the original sentence but $.status is "error"; fix the mistake, or use "correct".');
+        }
+        value.errors.forEach((error, index) => {
+            if (!loose(sentence).includes(loose(error.span))) {
+                problems.push(`$.errors[${index}].span is not in the sentence; copy the wrong words exactly as they were written.`);
+            }
+        });
     }
     if (value.errors.length > MAX_ERRORS) {
         problems.push(`$.errors has ${value.errors.length} entries; report at most ${MAX_ERRORS} mistakes.`);
