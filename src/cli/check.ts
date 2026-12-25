@@ -76,7 +76,7 @@ async function main(): Promise<void> {
         for (const error of answer.errors) {
             console.log(`- "${error.span}" (${error.category}): ${error.rule}`);
         }
-        if (answer.exercise !== '') console.log(`exercise:  ${answer.exercise}`);
+        if (answer.exercise.question !== '') console.log(`exercise:  ${answer.exercise.question} (${answer.exercise.answer})`);
         console.log(`prompt: ${outcome.correction.promptVersion} · model: ${outcome.correction.model} · attempts: ${outcome.correction.attempts.length}`);
     } else {
         console.error(outcome.reason);

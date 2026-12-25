@@ -20,7 +20,7 @@ export type SchemaNode = {
     maxLength?: number;
 };
 
-export const SCHEMA_ID = 'english-field-guide/correction.v1';
+export const SCHEMA_ID = 'english-field-guide/correction.v2';
 
 /* One vocabulary for the categories, shared by the prompt, the schema, the
    evaluation set and the score. A category the model invents is a schema
@@ -53,13 +53,18 @@ export type AnswerError = {
     rule: string;
 };
 
+export type Exercise = {
+    question: string;
+    answer: string;
+};
+
 export type Status = 'error' | 'correct' | 'off_topic';
 
 export type Answer = {
     status: Status;
     corrected: string;
     errors: AnswerError[];
-    exercise: string;
+    exercise: Exercise;
 };
 
 export const MAX_SENTENCE = 300;
@@ -110,9 +115,22 @@ export const RESPONSE_SCHEMA: SchemaNode = {
             },
         },
         exercise: {
-            type: 'string',
-            maxLength: MAX_SENTENCE,
-            description: 'One short exercise that practises the rule; empty when status is off_topic',
+            type: 'object',
+            additionalProperties: false,
+            required: ['question', 'answer'],
+            description: 'One short exercise that practises the rule; both fields empty unless status is error',
+            properties: {
+                question: {
+                    type: 'string',
+                    maxLength: MAX_SENTENCE,
+                    description: 'An English sentence with one gap, written as ___',
+                },
+                answer: {
+                    type: 'string',
+                    maxLength: 60,
+                    description: 'Only the words that fill the gap',
+                },
+            },
         },
     },
 };

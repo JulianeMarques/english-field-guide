@@ -22,7 +22,7 @@ describe('correct', () => {
     });
 
     it('asks once more, with the problems, when the shape is wrong', async () => {
-        const broken = '{"status":"error","corrected":"I am 20 years old.","errors":[],"exercise":""}';
+        const broken = '{"status":"error","corrected":"I am 20 years old.","errors":[],"exercise":{"question":"","answer":""}}';
         const outcome = await correct('I have 20 years.', {
             provider: replayProvider([broken, asJson(withError)]),
             prompt,

@@ -22,13 +22,14 @@ Every correction is one JSON object, the same shape every time:
       "rule": "Age uses be, not have: I am 20 years old."
     }
   ],
-  "exercise": "Complete: She ___ 30 years old."
+  "exercise": { "question": "She ___ 30 years old.", "answer": "is" }
 }
 ```
 
 `status` is `error`, `correct` or `off_topic`. `errors` is empty unless there is
 a mistake, and each entry names the shortest wrong fragment, the category and the
-rule. `exercise` practises the rule.
+rule. `exercise` practises the rule: one gap and the words that fill it, so the
+screen can check what the learner typed without calling the model again.
 
 The categories are a fixed list, in `src/core/schema.ts`: article, preposition,
 verb_tense, verb_form, subject_verb_agreement, plural, word_order, word_choice,

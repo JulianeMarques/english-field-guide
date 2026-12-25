@@ -24,7 +24,7 @@ describe('checkAnswer', () => {
     });
 
     it('refuses a correction for off topic text', () => {
-        const problems = checkAnswer({ ...offTopic, corrected: 'Hello', exercise: 'Try again.' }, 'Tell me a joke.');
+        const problems = checkAnswer({ ...offTopic, corrected: 'Hello', exercise: { question: 'Try ___.', answer: 'again' } }, 'Tell me a joke.');
         expect(problems).toHaveLength(2);
     });
 
@@ -54,5 +54,16 @@ describe('checkAnswer', () => {
 
     it('does not mind case, spacing or curly quotes', () => {
         expect(checkAnswer({ ...correctAnswer, corrected: 'It\u2019s a  Heron.' }, "It's a heron.")).toEqual([]);
+    });
+
+    it('refuses an exercise nobody could check', () => {
+        const problems = checkAnswer({ ...withError, exercise: { question: 'She is 30.', answer: ' ' } }, wrong);
+        expect(problems).toHaveLength(2);
+        expect(problems.join(' ')).toContain('needs one gap');
+        expect(problems.join(' ')).toContain('answer is empty');
+    });
+
+    it('refuses an exercise for a correct sentence', () => {
+        expect(checkAnswer({ ...correctAnswer, exercise: withError.exercise }, right)[0]).toContain('empty strings');
     });
 });

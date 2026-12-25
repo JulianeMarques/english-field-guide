@@ -21,7 +21,6 @@ export function checkAnswer(value: Answer, sentence: string): string[] {
     }
     if (value.status === 'off_topic') {
         if (value.corrected !== '') problems.push('$.corrected must be an empty string when $.status is "off_topic".');
-        if (value.exercise !== '') problems.push('$.exercise must be an empty string when $.status is "off_topic".');
         if (value.errors.length > 0) problems.push('$.errors must be empty when $.status is "off_topic".');
     }
     if (value.status !== 'off_topic' && value.corrected.trim() === '') {
@@ -30,7 +29,13 @@ export function checkAnswer(value: Answer, sentence: string): string[] {
     if (value.status === 'correct' && value.corrected.trim() !== '' && loose(value.corrected) !== loose(sentence)) {
         problems.push('$.corrected changes the sentence but $.status is "correct"; repeat the sentence unchanged, or use "error".');
     }
+    const { question, answer } = value.exercise;
+    if (value.status !== 'error' && (question !== '' || answer !== '')) {
+        problems.push(`$.exercise must have empty strings when $.status is "${value.status}".`);
+    }
     if (value.status === 'error') {
+        if (!question.includes('___')) problems.push('$.exercise.question needs one gap, written as ___.');
+        if (answer.trim() === '') problems.push('$.exercise.answer is empty; give the words that fill the gap.');
         if (value.corrected.trim() === sentence.trim()) {
             problems.push('$.corrected is the original sentence but $.status is "error"; fix the mistake, or use "correct".');
         }
