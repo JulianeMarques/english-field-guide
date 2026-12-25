@@ -98,8 +98,13 @@ that endpoint exists only on the dev server.
 The prompt is a plain text file in `prompt/`, so a change is a diff someone can
 read. `v1` states the contract and the categories. `v2` adds the mistakes
 Portuguese speakers make in English and the rule that a correct sentence stays
-correct. The evaluation that compares them on the same sentences comes next: the
+correct. The evaluation that compares them comes next: the
 user message is built in one place, so the comparison is fair.
+
+Its sentences are in `eval/sentences.json`: 40 with one mistake that Portuguese
+speakers make, 12 that are already correct, and 8 texts that are off topic. A
+prompt is changed by looking at 40 of the 60 only, so the other 20 stay an honest
+test.
 
 ## Tests
 
