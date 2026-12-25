@@ -5,8 +5,9 @@
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import type { Language } from './language';
 
-export type Language = 'pt-BR' | 'en';
+export type { Language };
 
 export type Prompt = {
     version: string;
