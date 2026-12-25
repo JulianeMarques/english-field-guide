@@ -73,6 +73,26 @@ npm run check -- "I have 20 years" --prompt v1 --lang en
 rule and the exercise (`pt-BR` or `en`), `--json` prints the raw answer.
 `OLLAMA_HOST` and `OLLAMA_MODEL` override the defaults.
 
+## The screen
+
+```bash
+npm run dev            # answers from the local model
+npm run dev:samples    # written answers for the examples, no model needed
+```
+
+One thing at a time: write a sentence, read the correction and its rule, then
+fill one gap. A right answer moves the hiker one stop up the volcano, and the
+mist lifts a little. The fifth brings the eruption.
+
+What is new stays at the top. What was studied moves down into the list for the
+day, where each row opens to show the rule again. The list is kept in the browser
+and starts again the next day. A saved day goes through the same checks as a model
+answer before it is shown.
+
+The browser never talks to the model. It sends the sentence to `/api/correct`,
+and `src/server/handle.ts` runs the same pipeline as the command line. For now
+that endpoint exists only on the dev server.
+
 ## Prompts are files
 
 The prompt is a plain text file in `prompt/`, so a change is a diff someone can
@@ -88,11 +108,11 @@ npm test
 ```
 
 The tests use recorded answers through `replayProvider`, so they need no model
-and spend no quota: the validator, the parser, the field rules, the retry path and
-the prompts.
+and spend no quota: the validator, the parser, the field rules, the retry path,
+the prompts, the endpoint, the day and its climb.
 
 ## Where this is going
 
-The corrections run today on a local model. The next steps are a hosted model
-behind one provider interface, a small screen, a per-visitor limit, and answers
-about grammar that cite the material they come from.
+The corrections run today on a local model. The next steps are an
+evaluation of the prompts, a hosted model behind the same provider interface, a
+per-visitor limit, and answers about grammar that cite the material they come from.
