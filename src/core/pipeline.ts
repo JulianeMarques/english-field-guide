@@ -2,7 +2,8 @@
    check the fields against each other, and give it exactly one more try with
    the problems spelled out. */
 
-import { buildUserMessage, type Language, type Prompt } from '../prompt';
+import type { Language } from '../prompt/language';
+import { buildUserMessage, type Prompt } from '../prompt/message';
 import type { Message, Provider } from '../providers/types';
 import { checkAnswer } from './answer';
 import { parseModelText } from './parse';

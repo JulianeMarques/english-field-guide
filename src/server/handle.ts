@@ -2,7 +2,7 @@
    server uses it today and a hosted function can use it later. */
 
 import { correct } from '../core/pipeline';
-import type { Prompt } from '../prompt';
+import type { Prompt } from '../prompt/message';
 import type { Provider } from '../providers/types';
 import type { CorrectReply } from './reply';
 
