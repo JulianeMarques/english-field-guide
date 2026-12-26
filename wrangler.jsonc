@@ -3,6 +3,8 @@
   "name": "english-field-guide",
   "main": "worker/index.ts",
   "compatibility_date": "2026-12-01",
+  // The public address, <name>.<account>.workers.dev.
+  "workers_dev": true,
   "assets": { "directory": "dist" },
   "ai": { "binding": "AI" },
   // Per visitor and per Cloudflare location. A correction is at most two model calls.
