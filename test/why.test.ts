@@ -13,7 +13,7 @@ describe('why an answer was refused', () => {
         ['a cut answer', asJson(withError).slice(0, 40), ['cut short']],
         ['a missing gap', noGap, ['exercise without a gap']],
         ['a missing field', '{"status":"correct","corrected":"I have 20 years.","errors":[]}', ['$.exercise required']],
-        ['an extra exercise', asJson({ ...correctAnswer, corrected: text, exercise: withError.exercise }), ['exercise not needed']],
+        ['an extra exercise, which is dropped', asJson({ ...correctAnswer, corrected: text, exercise: withError.exercise }), []],
     ])('names %s', (_name, answer, reasons) => {
         expect(reasonsFor(answer, text)).toEqual(reasons);
     });

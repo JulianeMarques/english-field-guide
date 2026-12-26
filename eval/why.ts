@@ -2,7 +2,7 @@
      npm run eval:why -- eval/runs/qwen2.5-1.5b.tune.jsonl [another run] */
 
 import { readFileSync } from 'node:fs';
-import { checkAnswer } from '../src/core/answer';
+import { checkAnswer, dropUnused } from '../src/core/answer';
 import { parseModelText } from '../src/core/parse';
 import { RESPONSE_SCHEMA, type Answer } from '../src/core/schema';
 import { validate } from '../src/core/validate';
@@ -10,7 +10,6 @@ import { normalise, type Row } from './score';
 import { SENTENCES, type Sentence } from './sentences';
 
 const REASONS: [RegExp, string][] = [
-    [/exercise must have empty/, 'exercise not needed'],
     [/needs one gap/, 'exercise without a gap'],
     [/exercise\.answer is empty/, 'exercise without an answer'],
     [/errors is empty/, 'error with no mistake listed'],
@@ -31,7 +30,7 @@ export function reasonsFor(text: string, sentence: string): string[] {
     if (!parsed.ok) return [/[}\]`]\s*$/.test(text) ? 'not JSON' : 'cut short'];
     const checked = validate(RESPONSE_SCHEMA, parsed.value);
     const found = checked.valid
-        ? checkAnswer(parsed.value as Answer, sentence).map((problem) => REASONS.find(([pattern]) => pattern.test(problem))?.[1] ?? problem)
+        ? checkAnswer(dropUnused(parsed.value as Answer), sentence).map((problem) => REASONS.find(([pattern]) => pattern.test(problem))?.[1] ?? problem)
         : checked.issues.map((issue) => `${issue.path.replace(/\d+/g, 'n')} ${issue.keyword}`);
     return [...new Set(found)];
 }

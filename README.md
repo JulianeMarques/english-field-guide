@@ -51,8 +51,8 @@ answer goes through the same three steps every time:
 2. `validate` checks it against the JSON Schema in `src/core/schema.ts`.
 3. `checkAnswer` checks the fields against each other and against the sentence:
    no mistakes listed on a sentence called correct, no correction that changes
-   nothing, no wrong fragment that the sentence does not contain, nothing but
-   empty text for an off-topic message.
+   nothing, no wrong fragment that the sentence does not contain. An exercise on
+   a correct sentence is dropped, not refused.
 
 If any step fails the model gets one more try with the problems spelled out, and
 after that the request fails instead of showing a half-answer.

@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { correct } from '../src/core/pipeline';
 import { loadPrompt } from '../src/prompt';
 import { replayProvider } from '../src/providers/replay';
-import { asJson, withError } from './answers';
+import { asJson, correctAnswer, withError } from './answers';
 
 const prompt = loadPrompt('v1');
 
@@ -33,6 +33,14 @@ describe('correct', () => {
             expect(outcome.correction.attempts).toHaveLength(2);
             expect(outcome.correction.attempts[0]?.problems.join(' ')).toContain('name at least one mistake');
         }
+    });
+
+    it('drops an exercise nobody needs instead of asking again', async () => {
+        const spare = { ...correctAnswer, exercise: { question: 'A ___ swims.', answer: 'turtle' } };
+        const outcome = await correct(correctAnswer.corrected, { provider: replayProvider([asJson(spare)]), prompt });
+
+        expect(outcome).toMatchObject({ ok: true, correction: { answer: correctAnswer } });
+        if (outcome.ok) expect(outcome.correction.attempts).toHaveLength(1);
     });
 
     it('gives up after the second attempt', async () => {

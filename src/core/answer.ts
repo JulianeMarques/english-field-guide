@@ -10,6 +10,18 @@ function loose(text: string): string {
     return text.replace(/[\u2018\u2019]/g, "'").replace(/[\u201c\u201d]/g, '"').replace(/\s+/g, ' ').trim().toLowerCase();
 }
 
+/* Fields the status makes useless are emptied, not refused. Asking again for an
+   empty field costs a model call, and a small model may change its verdict
+   instead of the field. */
+export function dropUnused(value: Answer): Answer {
+    if (value.status === 'error') return value;
+    return {
+        ...value,
+        corrected: value.status === 'off_topic' ? '' : value.corrected,
+        exercise: { question: '', answer: '' },
+    };
+}
+
 export function checkAnswer(value: Answer, sentence: string): string[] {
     const problems: string[] = [];
 

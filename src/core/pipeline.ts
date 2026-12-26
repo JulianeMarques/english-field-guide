@@ -5,7 +5,7 @@
 import type { Language } from '../prompt/language';
 import { buildUserMessage, type Prompt } from '../prompt/message';
 import type { Message, Provider } from '../providers/types';
-import { checkAnswer } from './answer';
+import { checkAnswer, dropUnused } from './answer';
 import { parseModelText } from './parse';
 import { buildRepairMessage, issueLine, sortIssues } from './repair';
 import { MAX_SENTENCE, RESPONSE_SCHEMA, SCHEMA_ID, type Answer } from './schema';
@@ -46,7 +46,7 @@ function problemsFor(text: string, sentence: string): { answer: Answer | null; p
         return { answer: null, problems: sortIssues(checked.issues).map(issueLine) };
     }
 
-    const answer = parsed.value as Answer;
+    const answer = dropUnused(parsed.value as Answer);
     const semantic = checkAnswer(answer, sentence);
     if (semantic.length > 0) return { answer: null, problems: semantic };
 
