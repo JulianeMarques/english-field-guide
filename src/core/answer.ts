@@ -46,7 +46,10 @@ export function checkAnswer(value: Answer, sentence: string): string[] {
         problems.push(`$.exercise must have empty strings when $.status is "${value.status}".`);
     }
     if (value.status === 'error') {
-        if (!question.includes('___')) problems.push('$.exercise.question needs one gap, written as ___.');
+        /* One box on the screen, so one gap. A longer line is still one gap. */
+        const gaps = question.match(/_{3,}/g)?.length ?? 0;
+        if (gaps === 0) problems.push('$.exercise.question needs one gap, written as ___.');
+        if (gaps > 1) problems.push(`$.exercise.question has ${gaps} gaps; keep only one, and only its words in $.exercise.answer.`);
         if (answer.trim() === '') problems.push('$.exercise.answer is empty; give the words that fill the gap.');
         if (value.corrected.trim() === sentence.trim()) {
             problems.push('$.corrected is the original sentence but $.status is "error"; fix the mistake, or use "correct".');

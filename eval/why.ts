@@ -11,6 +11,7 @@ import { SENTENCES, type Sentence } from './sentences';
 
 const REASONS: [RegExp, string][] = [
     [/needs one gap/, 'exercise without a gap'],
+    [/gaps; keep only one/, 'exercise with two gaps'],
     [/exercise\.answer is empty/, 'exercise without an answer'],
     [/errors is empty/, 'error with no mistake listed'],
     [/errors has entries/, 'correct with mistakes listed'],

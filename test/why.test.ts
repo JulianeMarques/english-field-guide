@@ -12,6 +12,7 @@ describe('why an answer was refused', () => {
         ['nothing', asJson(withError), []],
         ['a cut answer', asJson(withError).slice(0, 40), ['cut short']],
         ['a missing gap', noGap, ['exercise without a gap']],
+        ['two gaps', asJson({ ...withError, exercise: { question: 'I ___ ___ apples.', answer: 'bought, many' } }), ['exercise with two gaps']],
         ['a missing field', '{"status":"correct","corrected":"I have 20 years.","errors":[]}', ['$.exercise required']],
         ['an extra exercise, which is dropped', asJson({ ...correctAnswer, corrected: text, exercise: withError.exercise }), []],
     ])('names %s', (_name, answer, reasons) => {
