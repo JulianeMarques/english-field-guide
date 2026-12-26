@@ -127,6 +127,24 @@ textarea:focus, input:focus { outline: 0; border-color: var(--hot); border-radiu
 .more { display: grid; gap: 6px; padding: 0 0 18px 32px; color: var(--muted); font-size: 16px; }
 .more button { justify-self: start; color: var(--ink); text-decoration: underline; text-underline-offset: 4px; }
 @keyframes arrive { from { opacity: 0; transform: translateY(-18px); } }
+.guide { margin-top: 44px; color: var(--muted); font-size: 16px; }
+.guide summary {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    min-height: 48px;
+    list-style: none;
+    font-weight: 600;
+    cursor: pointer;
+}
+.guide summary::-webkit-details-marker { display: none; }
+.guide summary::after { content: '+'; font-size: 22px; font-weight: 400; }
+.guide details[open] summary::after { content: '\2212'; }
+.guide details + details { border-top: 1px solid var(--line); }
+.guide ol, .guide ul { display: grid; gap: 10px; margin: 0; padding: 0 0 18px 20px; }
+.guide li::marker { color: var(--hot); font-weight: 600; }
+.guide q { display: block; color: var(--ink); }
+.guide p { max-width: 60ch; padding-bottom: 14px; }
 .about { margin-top: 44px; font-size: 15px; color: var(--muted); }
 
 @media (prefers-reduced-motion: reduce) {

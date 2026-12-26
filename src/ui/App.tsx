@@ -2,6 +2,7 @@ import { useEffect, useReducer, useRef } from 'react';
 import { climbed, dateKey, reduce, restoreDay, STOPS, type Day } from '../day/day';
 import type { Ask } from './ask';
 import { EXAMPLES } from './examples';
+import { Guide } from './Guide';
 import { History } from './History';
 import { Now } from './Now';
 import { Volcano } from './Volcano';
@@ -72,6 +73,7 @@ export function App({ ask, samples }: { ask: Ask; samples: boolean }) {
             <main>
                 <Now day={day} stop={stop} samples={samples} dispatch={dispatch} send={send} onExample={() => send(example)} />
                 <History entries={day.entries} busy={day.step === 'wait'} onPractise={(index) => dispatch({ type: 'resume', index })} />
+                <Guide lang={day.lang} start={day.step === 'write' && day.entries.length === 0} />
                 {samples && <p className="about">Sample answers, no model connected.</p>}
             </main>
         </>
