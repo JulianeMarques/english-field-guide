@@ -1,16 +1,17 @@
 /* Compare the prompts on the same sentences:
      npm run eval                     40 sentences, for changing a prompt
      npm run eval -- --split final    20 sentences, for the number to report
+     npm run eval -- --prompts v1,v2  only these prompt versions
      npm run eval -- --hosted         the hosted model, with CLOUDFLARE_ACCOUNT_ID
                                       and CLOUDFLARE_API_TOKEN set
-   Answers go to eval/runs, one file per model and split. */
+   Answers go to eval/runs, one file per model, split and set of prompts. */
 
 import { createHash } from 'node:crypto';
 import { appendFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname } from 'node:path';
 import { parseArgs } from 'node:util';
 import { RESPONSE_SCHEMA } from '../src/core/schema';
-import { loadPrompt, PROMPT_VERSIONS } from '../src/prompt';
+import { isPromptVersion, loadPrompt, PROMPT_VERSIONS } from '../src/prompt';
 import { ollamaProvider } from '../src/providers/ollama';
 import type { Provider } from '../src/providers/types';
 import { runOverHttp, workersAiProvider } from '../src/providers/workers-ai';
@@ -21,11 +22,22 @@ import { SENTENCES } from './sentences';
 const LANG = 'pt-BR';
 
 const { values } = parseArgs({
-    options: { split: { type: 'string', default: 'tune' }, model: { type: 'string' }, hosted: { type: 'boolean', default: false } },
+    options: {
+        split: { type: 'string', default: 'tune' },
+        prompts: { type: 'string', default: PROMPT_VERSIONS.join(',') },
+        model: { type: 'string' },
+        hosted: { type: 'boolean', default: false },
+    },
 });
 const { split } = values;
 if (split !== 'tune' && split !== 'final') {
     console.error('--split is tune or final');
+    process.exit(1);
+}
+
+const versions = [...new Set(values.prompts.split(','))].filter(isPromptVersion);
+if (versions.join(',') !== values.prompts) {
+    console.error(`--prompts takes versions from ${PROMPT_VERSIONS.join(',')}, separated by commas.`);
     process.exit(1);
 }
 
@@ -39,9 +51,9 @@ function hosted(): Provider {
 }
 
 const provider = values.hosted ? hosted() : ollamaProvider({ model: values.model });
-const prompts = PROMPT_VERSIONS.map(loadPrompt);
+const prompts = versions.map(loadPrompt);
 const sentences = SENTENCES.filter((sentence) => sentence.split === split);
-const file = `eval/runs/${provider.model.replace(/[^\w.-]/g, '-')}.${split}.jsonl`;
+const file = `eval/runs/${provider.model.replace(/[^\w.-]/g, '-')}.${split}.${versions.join('-')}.jsonl`;
 
 /* The first line says what was measured. Answers to an older prompt, list or
    schema must not be mixed with new ones. */
@@ -63,7 +75,7 @@ if (existsSync(file)) {
 
 const total = sentences.length * prompts.length;
 let count = done.length;
-console.log(`${provider.model}, ${sentences.length} sentences, prompts ${PROMPT_VERSIONS.join(' and ')}: ${count} of ${total} already recorded`);
+console.log(`${provider.model}, ${sentences.length} sentences, prompts ${versions.join(' and ')}: ${count} of ${total} already recorded`);
 
 try {
     const rows = await record(sentences, {

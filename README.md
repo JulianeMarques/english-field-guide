@@ -121,6 +121,7 @@ exactly the same input.
 ```bash
 npm run eval                     # 40 sentences, for changing a prompt
 npm run eval -- --split final    # 20 sentences, for the number to report
+npm run eval -- --prompts v2     # only some prompt versions
 npm run eval -- --hosted         # the hosted model instead of the local one
 ```
 

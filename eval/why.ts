@@ -1,5 +1,5 @@
 /* Why were the answers refused? Reads recorded runs again, without a model:
-     npm run eval:why -- eval/runs/qwen2.5-1.5b.tune.jsonl [another run] */
+     npm run eval:why -- eval/runs/qwen2.5-1.5b.tune.v1-v2.jsonl [another run] */
 
 import { readFileSync } from 'node:fs';
 import { checkAnswer, dropUnused } from '../src/core/answer';
