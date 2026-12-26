@@ -32,6 +32,8 @@ function noticeText(notice: Notice, stop: number, samples: boolean): string {
             return 'I could not check this one. Try again or change the sentence.';
         case 'unavailable':
             return samples ? 'Without a model, only the examples have answers.' : UNAVAILABLE;
+        case 'slow':
+            return 'This is taking too long. Your sentence is still here, so try again.';
         case 'too_many':
             return 'That was fast. Wait a minute and try again.';
     }

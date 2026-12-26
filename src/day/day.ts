@@ -11,7 +11,7 @@ export const STOPS = 5;
 
 export type Entry = { sentence: string; answer: Answer; practised: boolean };
 export type Step = 'write' | 'wait' | 'read' | 'practise';
-export type Notice = 'off_topic' | 'bad_request' | 'no_valid_answer' | 'unavailable' | 'too_many' | 'wrong' | 'right';
+export type Notice = 'off_topic' | 'bad_request' | 'no_valid_answer' | 'unavailable' | 'too_many' | 'slow' | 'wrong' | 'right';
 
 export type Day = {
     date: string;
