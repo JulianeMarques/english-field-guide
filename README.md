@@ -2,6 +2,8 @@
 
 One English sentence in. A correction, the rule behind it and a short exercise out.
 
+**[Try it here](https://english-field-guide.mqs-juliane.workers.dev)**
+
 I taught English for years before I moved to software, and the part students
 always asked for was the *why*: not a rewritten sentence, but the rule they could
 carry to the next sentence. This is a small tool for that, written for Portuguese
