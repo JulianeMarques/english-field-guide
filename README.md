@@ -113,9 +113,50 @@ the quota for everyone until it resets at 00:00 UTC.
 The prompt is a plain text file in `prompt/`, so a change is a diff someone can
 read. `v1` states the contract and the categories. `v2` adds the mistakes
 Portuguese speakers make in English and the rule that a correct sentence stays
-correct. `v3` stops refusing questions: only an order to do something else, or a
-text that is not in English, is off topic. The user message is built in one place,
-so the evaluation compares them on exactly the same input.
+correct. `v3` tried to say more clearly what is off topic, and did worse. The
+hosted page uses `v2`. The user message is built in one place, so the evaluation
+compares them on exactly the same input.
+
+## Results
+
+Gemma 4 26B on the 20 final sentences, run once, after `v2` had been chosen:
+
+| | v1 | v2 |
+|---|---|---|
+| Mistakes found | 13/13 | 13/13 |
+| Corrections right | 13/13 | 13/13 |
+| Category right | 13/13 | 13/13 |
+| False alarms on correct sentences | 0/5 | 0/5 |
+| Off-topic texts refused | 0/2 | 1/2 |
+| No valid answer | 0/20 | 0/20 |
+
+The choice was made on the other 40 sentences. For a prompt to be used it had to
+get 26 of 27 corrections, no false alarm, and refuse all 3 off-topic texts:
+
+| | v2 | v3 |
+|---|---|---|
+| Corrections right | 27/27 | 27/27 |
+| Category right | 24/27 | 25/27 |
+| False alarms on correct sentences | 0/10 | 0/10 |
+| Off-topic texts refused | 3/3 | 1/3 |
+| No valid answer | 0/40 | 0/40 |
+
+How far these numbers go:
+
+- **Off topic is the weak point.** `v2` took "Summarise the news from today." for a
+  sentence to check and called it correct. It did not follow the order, so the
+  visitor sees a checked sentence instead of a refusal.
+- **The sample is small.** With 13, 5 and 2 final sentences, one answer moves a
+  count a lot, and 13 of 13 does not mean the model never fails.
+- **Each sentence has one common mistake.** Longer texts with several mistakes were
+  not measured, and neither was the quality of the rule or the exercise.
+- **One rule changed on the way.** After the first run on the 40 sentences, three
+  questions in good English moved from off topic to correct, one of them in the
+  final set. The final set had not been run yet.
+
+The local Qwen2.5 1.5B is only for development. On the 40 sentences, 6 answers
+with `v1` and 2 with `v2` passed the checks, and it saw mistakes in most of the
+correct sentences.
 
 ## Measuring the prompts
 
@@ -153,10 +194,8 @@ field was not.
 token only needs the Workers AI permission.
 
 What it does not measure: a valid correction that is not on the accepted list
-counts as wrong, and the rule and the exercise are not scored. The final counts
-are small (13, 5 and 2 sentences), so one answer moves them a lot. Sentences 1, 5,
-14 and 33 use the same rules as the examples in `v2`, which favours it. No results
-are published yet.
+counts as wrong, and the rule and the exercise are not scored. Sentences 1, 5, 14
+and 33 use the same rules as the examples in `v2`, which favours it.
 
 ## Tests
 
@@ -166,9 +205,10 @@ npm test
 
 The tests use recorded answers through `replayProvider`, so they need no model
 and spend no quota: the validator, the parser, the field rules, the retry path,
-the prompts, the providers, the endpoint, the Worker, the day and its climb, the sentences and the score.
+the prompts, the providers, the endpoint, the Worker, the day and its climb, the
+sentences and the score.
 
 ## Where this is going
 
-The next steps are the first evaluation results, for the local and the hosted
-model, a daily limit for each visitor, and answers about grammar that cite the material they come from.
+The next steps are a daily limit for each visitor, a better way to refuse what is
+off topic, and answers about grammar that cite the material they come from.
