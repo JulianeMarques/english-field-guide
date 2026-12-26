@@ -22,6 +22,15 @@ export function dropUnused(value: Answer): Answer {
     };
 }
 
+/* "They ___ (be) often late." with the answer "are often" would read "are often
+   often late". A hint in brackets is not part of the sentence. */
+function repeatsNeighbour(question: string, answer: string): boolean {
+    const words = (text: string) => loose(text.replace(/\([^)]*\)/g, ' ')).match(/[\p{L}\p{N}']+/gu) ?? [];
+    const [before = '', after = ''] = question.split(/_{3,}/);
+    const filled = words(answer);
+    return filled.length > 0 && (filled[0] === words(before).at(-1) || filled.at(-1) === words(after)[0]);
+}
+
 export function checkAnswer(value: Answer, sentence: string): string[] {
     const problems: string[] = [];
 
@@ -51,6 +60,9 @@ export function checkAnswer(value: Answer, sentence: string): string[] {
         if (gaps === 0) problems.push('$.exercise.question needs one gap, written as ___.');
         if (gaps > 1) problems.push(`$.exercise.question has ${gaps} gaps; keep only one, and only its words in $.exercise.answer.`);
         if (answer.trim() === '') problems.push('$.exercise.answer is empty; give the words that fill the gap.');
+        if (gaps === 1 && repeatsNeighbour(question, answer)) {
+            problems.push('$.exercise.answer repeats a word that is already next to the gap; give only the missing words.');
+        }
         if (value.corrected.trim() === sentence.trim()) {
             problems.push('$.corrected is the original sentence but $.status is "error"; fix the mistake, or use "correct".');
         }
