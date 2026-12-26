@@ -10,7 +10,7 @@ import type { Prompt } from './message';
 export type { Language } from './language';
 export { buildUserMessage, type Prompt } from './message';
 
-export const PROMPT_VERSIONS = ['v1', 'v2'] as const;
+export const PROMPT_VERSIONS = ['v1', 'v2', 'v3'] as const;
 
 export type PromptVersion = (typeof PROMPT_VERSIONS)[number];
 

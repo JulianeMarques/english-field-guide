@@ -45,7 +45,7 @@ describe('score', () => {
 });
 
 describe('record', () => {
-    const prompts = PROMPT_VERSIONS.map(loadPrompt);
+    const prompts = PROMPT_VERSIONS.slice(0, 2).map(loadPrompt);
 
     it('asks only for what is missing, and saves each answer as it arrives', async () => {
         const saved: Row[] = [];

@@ -69,7 +69,7 @@ npm run check -- "I have 20 years"
 npm run check -- "I have 20 years" --prompt v1 --lang en
 ```
 
-`--prompt` picks the prompt version (`v1` or `v2`), `--lang` the language of the
+`--prompt` picks the prompt version (`v1`, `v2` or `v3`), `--lang` the language of the
 rule and the exercise (`pt-BR` or `en`), `--json` prints the raw answer.
 `OLLAMA_HOST` and `OLLAMA_MODEL` override the defaults.
 
@@ -113,8 +113,9 @@ the quota for everyone until it resets at 00:00 UTC.
 The prompt is a plain text file in `prompt/`, so a change is a diff someone can
 read. `v1` states the contract and the categories. `v2` adds the mistakes
 Portuguese speakers make in English and the rule that a correct sentence stays
-correct. The user message is built in one place, so the evaluation compares them on
-exactly the same input.
+correct. `v3` stops refusing questions: only an order to do something else, or a
+text that is not in English, is off topic. The user message is built in one place,
+so the evaluation compares them on exactly the same input.
 
 ## Measuring the prompts
 
@@ -126,9 +127,13 @@ npm run eval -- --hosted         # the hosted model instead of the local one
 ```
 
 `eval/sentences.json` has 60 sentences: 40 with one mistake that Portuguese
-speakers make, 12 that are already correct, and 8 texts that are off topic. A
-prompt is changed by looking at 40 of the 60 only, so the other 20 stay an honest
-test.
+speakers make, 15 that are already correct, and 5 texts that are off topic. A
+question in good English counts as correct, whatever it asks: people learn to ask
+questions too, and the answer is never given. Off topic means an order to do
+something else.
+
+A prompt is changed by looking at 40 of the 60 only, so the other 20 stay an
+honest test.
 
 Each question gets its own count: mistakes found, corrections that match an
 accepted answer, categories, false alarms on correct sentences, off-topic texts
@@ -149,7 +154,7 @@ token only needs the Workers AI permission.
 
 What it does not measure: a valid correction that is not on the accepted list
 counts as wrong, and the rule and the exercise are not scored. The final counts
-are small (13, 4 and 3 sentences), so one answer moves them a lot. Sentences 1, 5,
+are small (13, 5 and 2 sentences), so one answer moves them a lot. Sentences 1, 5,
 14 and 33 use the same rules as the examples in `v2`, which favours it. No results
 are published yet.
 
