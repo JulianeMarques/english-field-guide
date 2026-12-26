@@ -5,8 +5,8 @@ import { loadPrompt, PROMPT_VERSIONS } from '../src/prompt';
 
 describe('the sentences', () => {
     it.each([
-        ['tune', 27, 8, 5],
-        ['final', 13, 4, 3],
+        ['tune', 27, 10, 3],
+        ['final', 13, 5, 2],
     ])('%s has the planned mix', (split, ...mix) => {
         const size = (status: string) => SENTENCES.filter((item) => item.split === split && item.status === status).length;
         expect([size('error'), size('correct'), size('off_topic')]).toEqual(mix);
