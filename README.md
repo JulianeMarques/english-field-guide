@@ -56,11 +56,13 @@ answer goes through the same steps every time:
    nothing, no wrong fragment that the sentence does not contain. An exercise on
    a correct sentence is dropped, not refused.
 4. The exercise is read back. With its answer in the gap, it goes to the model
-   as a sentence of its own, and if the model finds a mistake in it, the answer
-   is refused like any other. The hosted model once wrote "How ___ you old?" for
-   "I have 20 years": filled in, that reads "How are you old?", and the model
-   that wrote it marks it as wrong word order when it reads it on its own. A
-   read-back that cannot be understood does not refuse the answer.
+   as a sentence of its own. The hosted model writes "How ___ you old?" for
+   "I have 20 years old.": filled in, that reads "How are you old?", and the
+   same model marks it as wrong word order when it reads it on its own, with
+   "How old are you?" as the correction. When the answer is still in that
+   correction, the gap moves there ("How old ___ you?") and no second try is
+   needed. When it is not, the answer is sent back like any other. A read-back
+   that cannot be understood does not refuse the answer.
 
 If any step fails the model gets one more try with the problems spelled out, and
 after that the request fails instead of showing a half-answer.
@@ -116,7 +118,8 @@ in the code or in the browser.
 
 Reading the exercise back costs one more model call for every sentence with a
 mistake, so a correction takes two calls, and four when the model needs its
-second try. `npm run eval` does not read exercises back, so the results below
+second try. Moving the gap into the model's own correction saves that second
+try in the common case. `npm run eval` does not read exercises back, so the results below
 spend the same number of calls as before.
 
 It is made to run on the free plan, which stops with an error when the daily quota

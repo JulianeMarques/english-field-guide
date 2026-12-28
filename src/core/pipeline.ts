@@ -9,7 +9,7 @@ import type { Message, Provider } from '../providers/types';
 import { checkAnswer, dropUnused } from './answer';
 import { parseModelText } from './parse';
 import { buildRepairMessage, issueLine, sortIssues } from './repair';
-import { MAX_SENTENCE, RESPONSE_SCHEMA, SCHEMA_ID, type Answer } from './schema';
+import { MAX_SENTENCE, RESPONSE_SCHEMA, SCHEMA_ID, type Answer, type Exercise } from './schema';
 import { validate } from './validate';
 
 export type Attempt = {
@@ -67,10 +67,28 @@ export function fillExercise(question: string, answer: string): string {
         .trim();
 }
 
+/* Put the gap back where the answer sits in the sentence the model says is
+   right: "How old are you?" with "are" becomes "How old ___ you?". Null when
+   the answer is not there as whole words. */
+export function regap(sentence: string, answer: string): Exercise | null {
+    const words = answer.trim();
+    if (words === '') return null;
+    const escaped = words.replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replace(/\s+/g, '\\s+');
+    const match = new RegExp(`(^|[^\\p{L}\\p{N}'])(${escaped})(?=$|[^\\p{L}\\p{N}'])`, 'iu').exec(sentence);
+    if (!match) return null;
+    const [, lead = '', found = ''] = match;
+    const start = match.index + lead.length;
+    return { question: `${sentence.slice(0, start)}___${sentence.slice(start + found.length)}`, answer: found };
+}
+
+type ExerciseCheck = { problems: string[]; exercise?: Exercise };
+
 /* The same model reads the filled exercise as a learner's sentence. Only a
-   clear "error" refuses it: a check that cannot be read is not a reason to
-   throw away an answer that passed everything else. */
-async function exerciseProblems(answer: Answer, options: CorrectOptions): Promise<string[]> {
+   clear "error" counts against it: a check that cannot be read is not a reason
+   to throw away an answer that passed everything else. When the model's own
+   correction still holds the answer, the gap moves there and no second try is
+   needed; otherwise the problem goes back in the repair message. */
+async function checkExercise(answer: Answer, options: CorrectOptions): Promise<ExerciseCheck> {
     const filled = fillExercise(answer.exercise.question, answer.exercise.answer);
     const completion = await options.provider.complete(
         [
@@ -80,10 +98,20 @@ async function exerciseProblems(answer: Answer, options: CorrectOptions): Promis
         RESPONSE_SCHEMA,
     );
     const { answer: verdict } = problemsFor(completion.text, filled);
-    if (verdict?.status !== 'error') return [];
-    return [
-        `$.exercise with its answer in the gap reads "${filled}", which is not correct English ("${verdict.corrected}"); write an exercise sentence that is correct once the gap is filled.`,
-    ];
+    if (verdict?.status !== 'error') return { problems: [] };
+
+    const exercise = regap(verdict.corrected.trim(), answer.exercise.answer);
+    if (exercise) {
+        const fixed = { ...answer, exercise };
+        if (checkAnswer(fixed, '').filter((problem) => problem.startsWith('$.exercise')).length === 0) {
+            return { problems: [], exercise };
+        }
+    }
+    return {
+        problems: [
+            `$.exercise with its answer in the gap reads "${filled}", which is not correct English ("${verdict.corrected}"); write an exercise sentence that is correct once the gap is filled.`,
+        ],
+    };
 }
 
 export async function correct(sentence: string, options: CorrectOptions): Promise<Outcome> {
@@ -107,10 +135,11 @@ export async function correct(sentence: string, options: CorrectOptions): Promis
         const completion = await options.provider.complete(messages, RESPONSE_SCHEMA);
         model = completion.model;
         const checked = problemsFor(completion.text, text);
-        const { answer } = checked;
-        let { problems } = checked;
+        let { answer, problems } = checked;
         if (answer?.status === 'error' && options.checkExercise) {
-            problems = await exerciseProblems(answer, options);
+            const exercise = await checkExercise(answer, options);
+            problems = exercise.problems;
+            if (exercise.exercise) answer = { ...answer, exercise: exercise.exercise };
         }
 
         attempts.push({ index, text: completion.text, problems });
