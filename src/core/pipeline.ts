@@ -1,6 +1,7 @@
 /* Sentence in, checked answer out: call the model, parse, validate the shape,
    check the fields against each other, and give it exactly one more try with
-   the problems spelled out. */
+   the problems spelled out. With checkExercise, the exercise sentence is read
+   back by the model before it is shown. */
 
 import type { Language } from '../prompt/language';
 import { buildUserMessage, type Prompt } from '../prompt/message';
@@ -33,6 +34,9 @@ export type CorrectOptions = {
     prompt: Prompt;
     lang?: Language;
     maxAttempts?: number;
+    /* One more model call per answer: the exercise, with its answer in the gap,
+       goes through the model as a sentence of its own. */
+    checkExercise?: boolean;
 };
 
 export const MAX_ATTEMPTS = 2;
@@ -51,6 +55,35 @@ function problemsFor(text: string, sentence: string): { answer: Answer | null; p
     if (semantic.length > 0) return { answer: null, problems: semantic };
 
     return { answer, problems: [] };
+}
+
+/* "How ___ you old?" with "are" reads "How are you old?". The hint in
+   brackets is not part of the sentence. */
+export function fillExercise(question: string, answer: string): string {
+    return question
+        .replace(/\s*\([^)]*\)/g, '')
+        .replace(/_{3,}/, answer.trim())
+        .replace(/\s+/g, ' ')
+        .trim();
+}
+
+/* The same model reads the filled exercise as a learner's sentence. Only a
+   clear "error" refuses it: a check that cannot be read is not a reason to
+   throw away an answer that passed everything else. */
+async function exerciseProblems(answer: Answer, options: CorrectOptions): Promise<string[]> {
+    const filled = fillExercise(answer.exercise.question, answer.exercise.answer);
+    const completion = await options.provider.complete(
+        [
+            { role: 'system', content: options.prompt.system },
+            { role: 'user', content: buildUserMessage(filled, 'en') },
+        ],
+        RESPONSE_SCHEMA,
+    );
+    const { answer: verdict } = problemsFor(completion.text, filled);
+    if (verdict?.status !== 'error') return [];
+    return [
+        `$.exercise with its answer in the gap reads "${filled}", which is not correct English ("${verdict.corrected}"); write an exercise sentence that is correct once the gap is filled.`,
+    ];
 }
 
 export async function correct(sentence: string, options: CorrectOptions): Promise<Outcome> {
@@ -73,11 +106,16 @@ export async function correct(sentence: string, options: CorrectOptions): Promis
     for (let index = 0; index < maxAttempts; index += 1) {
         const completion = await options.provider.complete(messages, RESPONSE_SCHEMA);
         model = completion.model;
-        const { answer, problems } = problemsFor(completion.text, text);
+        const checked = problemsFor(completion.text, text);
+        const { answer } = checked;
+        let { problems } = checked;
+        if (answer?.status === 'error' && options.checkExercise) {
+            problems = await exerciseProblems(answer, options);
+        }
 
         attempts.push({ index, text: completion.text, problems });
 
-        if (answer) {
+        if (answer && problems.length === 0) {
             return {
                 ok: true,
                 correction: { answer, attempts, model, promptVersion: options.prompt.version },

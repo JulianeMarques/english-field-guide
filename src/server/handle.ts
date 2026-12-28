@@ -24,7 +24,7 @@ export async function handleCorrect(body: string, options: HandleOptions): Promi
     }
 
     try {
-        const outcome = await correct(sentence, { ...options, lang });
+        const outcome = await correct(sentence, { ...options, lang, checkExercise: true });
         if (outcome.ok) return { status: 200, reply: { ok: true, answer: outcome.correction.answer } };
         /* No attempts means the sentence was refused before any model call. */
         return outcome.attempts.length === 0

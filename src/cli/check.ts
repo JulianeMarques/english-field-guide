@@ -65,6 +65,7 @@ async function main(): Promise<void> {
         provider: ollamaProvider({ host: args.host, model: args.model }),
         prompt: loadPrompt(args.prompt),
         lang: args.lang,
+        checkExercise: true,
     });
 
     if (args.json) {

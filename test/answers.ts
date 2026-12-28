@@ -7,6 +7,14 @@ export const withError: Answer = {
     exercise: { question: 'She ___ 30 years old.', answer: 'is' },
 };
 
+/* The model reading withError's exercise, "She is 30 years old.", back as a sentence. */
+export const exerciseIsCorrect: Answer = {
+    status: 'correct',
+    corrected: 'She is 30 years old.',
+    errors: [],
+    exercise: { question: '', answer: '' },
+};
+
 export const correctAnswer: Answer = {
     status: 'correct',
     corrected: 'The turtles come back to the same beach every year.',

@@ -47,7 +47,7 @@ is refused with a message, not truncated.
 ## Shape is checked, not trusted
 
 Small models answer in prose, in code fences, or with a field missing. So the
-answer goes through the same three steps every time:
+answer goes through the same steps every time:
 
 1. `parseModelText` pulls the JSON object out of whatever came back.
 2. `validate` checks it against the JSON Schema in `src/core/schema.ts`.
@@ -55,6 +55,12 @@ answer goes through the same three steps every time:
    no mistakes listed on a sentence called correct, no correction that changes
    nothing, no wrong fragment that the sentence does not contain. An exercise on
    a correct sentence is dropped, not refused.
+4. The exercise is read back. With its answer in the gap, it goes to the model
+   as a sentence of its own, and if the model finds a mistake in it, the answer
+   is refused like any other. The hosted model once wrote "How ___ you old?" for
+   "I have 20 years": filled in, that reads "How are you old?", and the model
+   that wrote it marks it as wrong word order when it reads it on its own. A
+   read-back that cannot be understood does not refuse the answer.
 
 If any step fails the model gets one more try with the problems spelled out, and
 after that the request fails instead of showing a half-answer.
@@ -105,6 +111,11 @@ One Cloudflare Worker serves the page and `/api/correct`, with Gemma 4 26B on
 Workers AI as the model. The Worker calls it through a binding, so there is no key
 in the code or in the browser.
 
+Reading the exercise back costs one more model call for every sentence with a
+mistake, so a correction takes two calls, and four when the model needs its
+second try. `npm run eval` does not read exercises back, so the results below
+spend the same number of calls as before.
+
 It is made to run on the free plan, which stops with an error when the daily quota
 is spent instead of charging. Each address gets 6 corrections a minute. That slows
 down one visitor, but it is not a daily limit: someone patient could still use up
@@ -151,7 +162,9 @@ How far these numbers go:
 - **The sample is small.** With 13, 5 and 2 final sentences, one answer moves a
   count a lot, and 13 of 13 does not mean the model never fails.
 - **Each sentence has one common mistake.** Longer texts with several mistakes were
-  not measured, and neither was the quality of the rule or the exercise.
+  not measured, and neither was the quality of the rule or the exercise. The
+  exercise is read back before it is shown, but by the same model, so a mistake
+  it cannot see in its own exercise still gets through.
 - **One rule changed on the way.** After the first run on the 40 sentences, three
   questions in good English moved from off topic to correct, one of them in the
   final set. The final set had not been run yet.

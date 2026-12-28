@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { loadPrompt } from '../src/prompt';
 import { replayProvider } from '../src/providers/replay';
 import { handleCorrect } from '../src/server/handle';
-import { asJson, withError } from './answers';
+import { asJson, exerciseIsCorrect, withError } from './answers';
 
 const prompt = loadPrompt('v1');
 const send = (body: unknown, ...answers: string[]) =>
@@ -10,7 +10,7 @@ const send = (body: unknown, ...answers: string[]) =>
 
 describe('handleCorrect', () => {
     it('returns the checked answer', async () => {
-        const result = await send({ sentence: 'I have 20 years.', lang: 'en' }, asJson(withError));
+        const result = await send({ sentence: 'I have 20 years.', lang: 'en' }, asJson(withError), asJson(exerciseIsCorrect));
         expect(result).toEqual({ status: 200, reply: { ok: true, answer: withError } });
     });
 

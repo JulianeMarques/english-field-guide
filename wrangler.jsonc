@@ -7,7 +7,7 @@
   "workers_dev": true,
   "assets": { "directory": "dist" },
   "ai": { "binding": "AI" },
-  // Per visitor and per Cloudflare location. A correction is at most two model calls.
+  // Per visitor and per Cloudflare location. A correction is at most four model calls: two tries, each with the exercise read back.
   "ratelimits": [{ "name": "LIMITER", "namespace_id": "1001", "simple": { "limit": 6, "period": 60 } }],
   "rules": [{ "type": "Text", "globs": ["**/*.md"], "fallthrough": false }]
 }
