@@ -99,6 +99,9 @@ answer before it is shown.
 
 The browser never talks to the model. It sends the sentence to `/api/correct`,
 and `src/server/handle.ts` runs the same pipeline as the command line.
+Each reply also carries `tries`: for every answer the model gave, the list of
+problems that sent it back, and an empty list for the one that passed. It shows
+why a correction needed a second try, or failed, without the model's own text.
 
 ## Hosting it
 

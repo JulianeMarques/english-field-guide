@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { loadPrompt } from '../src/prompt';
 import { MAX_BODY } from '../src/server/handle';
 import { serve, type Env } from '../src/server/worker';
-import { asJson, withError } from './answers';
+import { asJson, exerciseIsCorrect, withError } from './answers';
 
 function env(allowed = true) {
     const keys: string[] = [];
@@ -11,7 +11,9 @@ function env(allowed = true) {
         AI: {
             run: async () => {
                 calls += 1;
-                return { choices: [{ message: { content: asJson(withError) } }] };
+                /* The second call reads the exercise back. */
+                const answer = calls % 2 === 0 ? exerciseIsCorrect : withError;
+                return { choices: [{ message: { content: asJson(answer) } }] };
             },
         },
         LIMITER: {
@@ -33,7 +35,7 @@ describe('the worker', () => {
         const { value, keys } = env();
         const response = await serve(post(sentence), value, loadPrompt('v1'));
         expect(response.status).toBe(200);
-        expect(await response.json()).toEqual({ ok: true, answer: withError });
+        expect(await response.json()).toEqual({ ok: true, answer: withError, tries: [[]] });
         expect(keys).toEqual(['203.0.113.7']);
     });
 

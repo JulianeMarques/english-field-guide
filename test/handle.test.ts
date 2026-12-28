@@ -11,7 +11,7 @@ const send = (body: unknown, ...answers: string[]) =>
 describe('handleCorrect', () => {
     it('returns the checked answer', async () => {
         const result = await send({ sentence: 'I have 20 years.', lang: 'en' }, asJson(withError), asJson(exerciseIsCorrect));
-        expect(result).toEqual({ status: 200, reply: { ok: true, answer: withError } });
+        expect(result).toEqual({ status: 200, reply: { ok: true, answer: withError, tries: [[]] } });
     });
 
     it.each([
@@ -26,7 +26,11 @@ describe('handleCorrect', () => {
 
     it('says when the model never gave a valid answer', async () => {
         const result = await send({ sentence: 'I have 20 years.', lang: 'en' }, 'no', 'no');
-        expect(result).toEqual({ status: 502, reply: { ok: false, reason: 'no_valid_answer' } });
+        expect(result).toMatchObject({ status: 502, reply: { ok: false, reason: 'no_valid_answer' } });
+        if (!result.reply.ok) {
+            expect(result.reply.tries).toHaveLength(2);
+            expect(result.reply.tries?.[0]?.[0]).toContain('not JSON');
+        }
     });
 
     it('says when the model cannot be reached', async () => {

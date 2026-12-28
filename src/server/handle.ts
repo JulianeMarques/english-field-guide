@@ -25,11 +25,14 @@ export async function handleCorrect(body: string, options: HandleOptions): Promi
 
     try {
         const outcome = await correct(sentence, { ...options, lang, checkExercise: true });
-        if (outcome.ok) return { status: 200, reply: { ok: true, answer: outcome.correction.answer } };
+        if (outcome.ok) {
+            const tries = outcome.correction.attempts.map((attempt) => attempt.problems);
+            return { status: 200, reply: { ok: true, answer: outcome.correction.answer, tries } };
+        }
         /* No attempts means the sentence was refused before any model call. */
         return outcome.attempts.length === 0
             ? { status: 400, reply: { ok: false, reason: 'bad_request' } }
-            : { status: 502, reply: { ok: false, reason: 'no_valid_answer' } };
+            : { status: 502, reply: { ok: false, reason: 'no_valid_answer', tries: outcome.attempts.map((attempt) => attempt.problems) } };
     } catch {
         return { status: 503, reply: { ok: false, reason: 'unavailable' } };
     }
